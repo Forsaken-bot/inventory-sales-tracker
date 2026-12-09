@@ -1,0 +1,32 @@
+{
+  "transactions": [
+    {
+      "type": "Sale",
+      "transaction_id": 1001,
+      "product_sku": "SKU001",
+      "product_name": "Organic Apples",
+      "quantity": 5,
+      "timestamp": "2026-11-15T10:30:00",
+      "unit_price": 1.50,
+      "subtotal": 7.50
+    },
+    {
+      "type": "Restock",
+      "transaction_id": 1002,
+      "product_sku": "SKU002",
+      "product_name": "Whole Milk 1gal",
+      "quantity": 10,
+      "timestamp": "2026-11-16T09:00:00"
+    },
+    {
+      "type": "Sale",
+      "transaction_id": 1003,
+      "product_sku": "SKU004",
+      "product_name": "Dark Roast Coffee",
+      "quantity": 2,
+      "timestamp": "2026-11-17T14:15:00",
+      "unit_price": 12.99,
+      "subtotal": 25.98
+    }
+  ]
+}
