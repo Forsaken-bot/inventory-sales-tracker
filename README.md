@@ -3,6 +3,10 @@
 A command-line Python application for managing products, inventory, and sales for a small store.  
 Uses only synthetic data. Meets the full semester project requirements (Weeks 2–16).
 
+**Public Repository:** https://github.com/Forsaken-bot/inventory-sales-tracker  
+**Final Commit:** `b75c5a7c0b2dc3695818020d873ddb47ec7d63d8` (main)  
+**Final Tag:** `final-submission` (identified on the final commit)
+
 ## Project Charter
 
 **Store Scenario**  
@@ -32,10 +36,10 @@ Staff need to add products, restock, record sales, prevent invalid transactions 
 - README documents setup, progress, and testing  
 - Clean public repository with no secrets or real customer data  
 
-## Setup
+## Setup & Run Instructions
 
 ```bash
-git clone https://github.com/<your-username>/inventory-sales-tracker.git
+git clone https://github.com/Forsaken-bot/inventory-sales-tracker.git
 cd inventory-sales-tracker
 python -m src.main
 ```
@@ -46,16 +50,21 @@ Or from the project root:
 python -m src.main
 ```
 
-Requirements: Python 3.8+ (stdlib only).
+Requirements: Python 3.8+ (standard library only — no external packages required).
 
-## Weekly Progress Notes
+To run tests:
+
+```bash
+python -m unittest tests.test_inventory -v
+```
+
+## Weekly Milestone Log
 
 **Week 2** — Repository created with `.gitignore` and this README.  
-`prototype.py` (later replaced) stored one product and calculated a two-decimal subtotal.
+`prototype.py` stored one product and calculated a two-decimal subtotal.
 
 **Week 3** — Product fields defined (SKU, name, category, unit price, quantity, low-stock threshold, active).  
-Three+ synthetic records created. State trace for restock and sale documented.  
-Expected inventory line and sales receipt line formats defined (see below).
+Three+ synthetic records created. State trace for restock and sale documented.
 
 **Week 4** — Validation functions added. Duplicate SKU and oversell rejected; quantity unchanged on rejection.
 
@@ -64,15 +73,15 @@ Expected inventory line and sales receipt line formats defined (see below).
 **Week 6** — Repeating menu implemented with separate functions for display, add, find, restock, sale.
 
 **Week 7** — SKUs normalized (trim + uppercase). Partial case-insensitive name search added.  
-Readable labels and two-decimal prices throughout. Checkpoint tagged.
+Readable labels and two-decimal prices throughout.
 
-**Week 8** — Products stored in SKU-keyed dictionary. Sales in list of transaction dicts/objects.  
+**Week 8** — Products stored in SKU-keyed dictionary. Sales in list of transaction objects.  
 Full inventory, low-stock, and chronological history reports. Product update without deleting history.
 
-**Week 9** — `Product` class with enforced business rules. UML diagram below.
+**Week 9** — `Product` class with enforced business rules.
 
 **Week 10** — Specific exceptions (`ValidationError`, `InsufficientStockError`).  
-Test suite with 8+ cases including oversell no-state-change proof.
+Test suite with 13 cases including oversell no-state-change proof.
 
 **Week 11** — Split into modules (`models.py`, `inventory.py`, `reports.py`, `storage.py`, `main.py`).  
 Main guard present. Integration complete.
@@ -83,61 +92,31 @@ Main guard present. Integration complete.
 Polymorphic `display_line()` used in history report.
 
 **Week 14** — Recursive helper `recursive_total_units` (base case: end of list; recursive case: add if Sale).  
-Invalid data rows, blank inputs, negative quantities, and malformed JSON handled.  
-Recursive total matches standard report.
+Invalid data rows, blank inputs, negative quantities, and malformed JSON handled.
 
-**Week 15** — Full reports: inventory, low stock, history, revenue, units, category/product totals, best seller (tie = highest SKU).  
-12+ test cases documented.
+**Week 15** — Full reports: inventory, low stock, history, revenue, units, category/product totals, best seller (tie = highest SKU).
 
-**Week 16** — Final integration, tagged commit, no secrets, ready for submission.
+**Week 16** — Final integration, final commit identified, no secrets, ready for submission.
 
-## Expected Output Formats
+## Architecture Notes
 
-**Inventory line**  
-`SKU001       | Organic Apples            | Produce         | $    1.50 | Qty:    25 | Active`
+- **Products** are stored in a dictionary keyed by normalized (uppercase, trimmed) SKU for O(1) lookup.
+- **Transactions** are stored in a chronological list of `Transaction` objects.
+- **Inheritance**: `Sale` and `Restock` both extend `Transaction` and override `display_line()` for polymorphic reporting.
+- **Persistence**: Separate JSON files (`data/products.json`, `data/transactions.json`) with safe loading (malformed files do not replace valid in-memory data).
+- **Validation**: Enforced in the `Product` class and transaction constructors. Rejected actions leave state unchanged.
+- **Recursion**: `recursive_total_units` walks the transaction list; base case is index past the end, recursive case adds quantity if the record is a Sale.
+- **Modules**: Clear separation of concerns — models, inventory logic, reports, storage, and the CLI entry point.
 
-**Sales receipt / history line**  
-`2026-11-15 10:30 | SALE     | SKU001       | Organic Apples            | Qty:    5 | $    7.50`
+## Testing
 
-## UML (simplified)
-
-```
-+------------------+          +-------------------+
-|     Product      |          |   Transaction     |
-+------------------+          +-------------------+
-| sku              |          | transaction_id    |
-| name             |          | product_sku       |
-| category         |          | product_name      |
-| unit_price       |          | quantity          |
-| quantity         |          | timestamp         |
-| low_stock_...    |          +-------------------+
-| active           |                    ^
-+------------------+                    |
-| validate()       |          +---------+---------+
-| restock()        |          |                   |
-| sell()           |     +---------+         +---------+
-| update()         |     |  Sale   |         | Restock |
-| is_low_stock()   |     +---------+         +---------+
-+------------------+     | subtotal|         |         |
-                         +---------+         +---------+
-                         |display_line()     |display_line()
-```
-
-## Testing Notes
-
-Run the test suite:
-
-```bash
-python tests/test_inventory.py
-```
-
-or
+All 13 automated tests pass:
 
 ```bash
 python -m unittest tests.test_inventory -v
 ```
 
-**Key cases covered (12+)**  
+Cases covered:
 1. Valid product creation and SKU normalization  
 2. Blank name rejected  
 3. Blank SKU rejected  
@@ -150,21 +129,17 @@ python -m unittest tests.test_inventory -v
 10. Low-stock detection  
 11. Partial case-insensitive name search  
 12. Recursive units total matches standard `units_sold()`  
-13. Best-seller tie rule (highest SKU)  
+13. Best-seller tie rule (highest SKU alphabetically)
 
-All tests pass. Expected and actual results recorded above.
+## Limitations
 
-## Menu Mock-up
-
-```
-=== Inventory & Sales Tracker ===
-1. Product Management
-2. Transactions (Restock / Sale)
-3. Reports
-4. Save Data
-5. Load Data
-6. Quit
-```
+- CLI only (no graphical interface in the core submission; a separate web UI package was developed for demonstration).
+- Transaction IDs are simple object IDs, not persistent UUIDs.
+- No multi-user or concurrent access support.
+- No authentication or role-based permissions.
+- Best-seller tie rule is simple (highest SKU); more sophisticated rules could be added.
+- Recursive helper is intentionally simple for educational demonstration.
+- Synthetic data only — not intended for production use with real customer information.
 
 ## Final Feature Checklist
 
@@ -172,16 +147,11 @@ All tests pass. Expected and actual results recorded above.
 - [x] Validated restocking and sales with no partial state changes  
 - [x] Reports for inventory, low stock, sales history, revenue, units, category/product totals, and best seller  
 - [x] Classes, modules, lists/dictionaries, specific exceptions, tests, JSON persistence, inheritance, and one recursive helper  
-- [x] Public GitHub repository, complete README, final report, presentation, and contribution reports  
+- [x] Public GitHub repository, complete README, final report, presentation  
 
 ## Contribution Summary
 
-All work completed individually. Design decisions:  
-- SKU-normalized dictionary for O(1) lookup  
-- Transaction inheritance with polymorphic display  
-- Explicit exceptions instead of bare `except`  
-- Separate JSON files for products and transactions  
-- Recursive helper for demonstration and verification  
+All work completed individually. Key design decisions documented above.
 
 ---
 
