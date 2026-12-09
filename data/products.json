@@ -1,0 +1,49 @@
+{
+  "products": [
+    {
+      "sku": "SKU001",
+      "name": "Organic Apples",
+      "category": "Produce",
+      "unit_price": 1.50,
+      "quantity": 25,
+      "low_stock_threshold": 10,
+      "active": true
+    },
+    {
+      "sku": "SKU002",
+      "name": "Whole Milk 1gal",
+      "category": "Dairy",
+      "unit_price": 3.75,
+      "quantity": 8,
+      "low_stock_threshold": 5,
+      "active": true
+    },
+    {
+      "sku": "SKU003",
+      "name": "Sourdough Bread",
+      "category": "Bakery",
+      "unit_price": 4.25,
+      "quantity": 12,
+      "low_stock_threshold": 6,
+      "active": true
+    },
+    {
+      "sku": "SKU004",
+      "name": "Dark Roast Coffee",
+      "category": "Beverages",
+      "unit_price": 12.99,
+      "quantity": 15,
+      "low_stock_threshold": 4,
+      "active": true
+    },
+    {
+      "sku": "SKU005",
+      "name": "Cheddar Cheese Block",
+      "category": "Dairy",
+      "unit_price": 5.50,
+      "quantity": 3,
+      "low_stock_threshold": 5,
+      "active": true
+    }
+  ]
+}
